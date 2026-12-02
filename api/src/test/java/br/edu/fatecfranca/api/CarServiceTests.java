@@ -19,6 +19,30 @@ import br.edu.fatecfranca.api.services.CarService;
 class CarServiceTests {
 
     @Test
+    void futureManufactureYearMustReturnConflict() {
+        CarRepository repository = mock(CarRepository.class);
+        when(repository.existsByPlates("KWY9J35")).thenReturn(false);
+        CarService service = new CarService(repository);
+
+        CarRequest request = new CarRequest(
+                "Volkswagen",
+                "Gol GTI",
+                "Azul",
+                2994,
+                false,
+                "KWY9J35",
+                null,
+                null,
+                null);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> service.create(request));
+
+        assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
+    }
+
+    @Test
     void duplicatePlateMustReturnConflictBeforeOtherCarValidations() {
         CarRepository repository = mock(CarRepository.class);
         when(repository.existsByPlates("KWY9J35")).thenReturn(true);
